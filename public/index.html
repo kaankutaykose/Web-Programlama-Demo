@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Node.js Demo - Kullanıcı Yönetimi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #68a063 0%, #3c873a 100%);
+            min-height: 100vh; margin: 0; padding: 40px 20px; color: #333;
+        }
+        .kart {
+            max-width: 600px; margin: 0 auto; background: #fff;
+            border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 { margin-top: 0; color: #3c873a; }
+        .alt-baslik { color: #777; font-size: 14px; margin-bottom: 20px; }
+        form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 20px; }
+        input[type=text], input[type=email] {
+            padding: 10px; font-size: 15px;
+            border: 1px solid #ccc; border-radius: 6px;
+        }
+        button {
+            padding: 10px 16px; font-size: 15px; background: #3c873a;
+            color: white; border: none; border-radius: 6px; cursor: pointer;
+        }
+        button:hover { background: #2d6a2b; }
+        ul { list-style: none; padding: 0; }
+        li {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px; border-bottom: 1px solid #eee;
+        }
+        .bilgi { flex: 1; }
+        .bilgi b { display: block; }
+        .bilgi small { color: #888; }
+        .sil { background: #d9534f; padding: 4px 12px; font-size: 13px; }
+        .sil:hover { background: #b52b27; }
+    </style>
+</head>
+<body>
+    <div class="kart">
+        <h1>👥 Kullanıcı Yönetimi</h1>
+
+        <form id="form">
+            <input type="text"  id="ad"    placeholder="Ad Soyad" required>
+            <input type="email" id="email" placeholder="E-posta" required>
+            <button type="submit">Ekle</button>
+        </form>
+
+        <ul id="liste"></ul>
+    </div>
+
+    <script>
+        const API   = '/api/users';
+        const liste = document.getElementById('liste');
+        const form  = document.getElementById('form');
+        const adEl    = document.getElementById('ad');
+        const emailEl = document.getElementById('email');
+
+        async function yukle() {
+            const res   = await fetch(API);
+            const users = await res.json();
+            liste.innerHTML = '';
+            users.forEach(u => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="bilgi">
+                        <b>${u.ad}</b>
+                        <small>${u.email}</small>
+                    </div>
+                    <button class="sil">Sil</button>
+                `;
+                li.querySelector('.sil').onclick = () => sil(u.id);
+                liste.appendChild(li);
+            });
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ad: adEl.value, email: emailEl.value })
+            });
+            adEl.value = '';
+            emailEl.value = '';
+            yukle();
+        };
+
+        async function sil(id) {
+            await fetch(`${API}/${id}`, { method: 'DELETE' });
+            yukle();
+        }
+
+        yukle();
+    </script>
+</body>
+</html>
